@@ -22,6 +22,11 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  -->
 <Server port="8005" shutdown="SHUTDOWN">
   <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+  <!-- Exposes the gatein.sso.* properties of exo.properties (in the exo.conf.dir directory) as system properties
+       before the web applications are deployed: Tomcat resolves the placeholders of the context.xml of the portal
+       (SSO valve) from them, and exo.properties is only read later by the kernel. A -D option still wins.
+       Other prefixes: -Dexo.properties.early.prefixes=gatein.sso.,other. (* for all, empty to disable) -->
+  <Listener className="io.meeds.platform.server.tomcat.properties.EarlyPropertiesListener" />
   <!-- Security listener. Documentation at /docs/config/listeners.html
   <Listener className="org.apache.catalina.security.SecurityListener" />
   -->

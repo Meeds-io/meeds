@@ -65,6 +65,12 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         </exclusion>
       </exclusions>
     </dependency>
+    <!-- Tomcat listener exposing the SSO properties of exo.properties to Tomcat before the web applications are deployed -->
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>plf-tomcat-early-properties-listener</artifactId>
+      <scope>runtime</scope>
+    </dependency>
     <!-- Tomcat listener to serve a loading page while starting -->
     <dependency>
       <groupId>${project.groupId}</groupId>
