@@ -53,10 +53,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
       <scope>runtime</scope>
       <type>war</type>
     </dependency>
-    <!-- Tomcat listener to create portlet containers -->
+    <!-- Tomcat listeners to create portal containers and to set the SSO properties before the web applications are deployed -->
     <dependency>
       <groupId>${project.groupId}</groupId>
-      <artifactId>plf-tomcat-pc-creator-listener</artifactId>
+      <artifactId>plf-tomcat-listeners</artifactId>
       <scope>runtime</scope>
       <exclusions>
         <exclusion>
