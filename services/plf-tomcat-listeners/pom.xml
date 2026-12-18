@@ -23,10 +23,14 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <artifactId>plf-services</artifactId>
     <version>7.3.x-maintenance-SNAPSHOT</version>
   </parent>
-  <artifactId>plf-tomcat-pc-creator-listener</artifactId>
+  <artifactId>plf-tomcat-listeners</artifactId>
   <packaging>jar</packaging>
-  <name>Meeds:: Meeds:: Meeds Public Distribution - Services - Tomcat Portal Containers Creator</name>
-  <description>This module defines a LifecycleListener to attach to a Tomcat host to create all portal containers.</description>
+  <name>Meeds:: Meeds:: Meeds Public Distribution - Services - Tomcat Listeners</name>
+  <description>This module defines a LifecycleListener to attach to a Tomcat host to create all portal containers, and a LifecycleListener to attach to the Tomcat server to expose the gatein.sso.* properties of the platform's properties files as system properties before the web applications are deployed.</description>
+  <properties>
+    <!-- PortalContainersCreator and DataSourceInjector have no unit test -->
+    <exo.test.coverage.ratio>0.87</exo.test.coverage.ratio>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>org.apache.tomcat</groupId>
@@ -56,6 +60,17 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <dependency>
       <groupId>io.meeds.gatein.wci</groupId>
       <artifactId>wci-tomcat</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- The SSO valve of the portal, deployed by the tests -->
+    <dependency>
+      <groupId>io.meeds.gatein.sso</groupId>
+      <artifactId>sso-agent</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
   <profiles>
