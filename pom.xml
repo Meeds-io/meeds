@@ -386,13 +386,13 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
       </dependency>
       <dependency>
         <groupId>${project.groupId}</groupId>
-        <artifactId>plf-tomcat-pc-creator-listener</artifactId>
+        <artifactId>plf-tomcat-listeners</artifactId>
         <version>${project.version}</version>
         <type>pom</type>
       </dependency>
       <dependency>
         <groupId>${project.groupId}</groupId>
-        <artifactId>plf-tomcat-pc-creator-listener</artifactId>
+        <artifactId>plf-tomcat-listeners</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
