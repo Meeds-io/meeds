@@ -76,7 +76,7 @@
               <long>${meeds.cache.commons.WebNotificationsCache.TimeToLive:86400}</long>
             </field>
             <field name="maxSize">
-              <int>${meeds.cache.commons.WebNotificationsCache.MaxNodes:1000}</int>
+              <int>${meeds.cache.commons.WebNotificationsCache.MaxNodes:2000}</int>
             </field>
           </object>
         </object-param>
