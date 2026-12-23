@@ -18,3 +18,6 @@ jobs:
         with:
           jdk_major_version: 21
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+          M2_SETTINGS_FILE_URL: ${{ vars.GHACI_SETTINGS_XML_URL }}
