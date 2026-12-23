@@ -326,6 +326,61 @@ class EarlyPropertiesListenerTest {
   }
 
   @Test
+  void aReferenceOfTheStrictModeGetsItsDefault() throws IOException {
+    write("gatein.sso.pass=secret-file:" + dir.resolve("absent") + "\n");
+    Path docker = dir.resolve("docker.properties");
+    String strict = EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY;
+
+    Files.writeString(docker, strict + "=${SECRETS_STRICT:true}\n");
+    assertThrows(SecretFileException.class, () -> listener.apply(system));
+
+    Files.writeString(docker, strict + "=${SECRETS_STRICT:false}\n");
+    assertTrue(listener.apply(system).isEmpty());
+  }
+
+  @Test
+  void aReferenceOfTheStrictModeGetsTheSetVariable() throws IOException {
+    write("gatein.sso.pass=secret-file:" + dir.resolve("absent") + "\n");
+    Path docker = dir.resolve("docker.properties");
+    String strict = EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY;
+
+    system.setProperty("SECRETS_STRICT", "false");
+    Files.writeString(docker, strict + "=${SECRETS_STRICT:true}\n");
+    assertTrue(listener.apply(system).isEmpty());
+
+    system.setProperty("SECRETS_STRICT", "true");
+    Files.writeString(docker, strict + "=${SECRETS_STRICT}\n");
+    assertThrows(SecretFileException.class, () -> listener.apply(system));
+
+    Files.writeString(docker, "strict.mode=true\n" + strict + "=${strict.mode}\n");
+    system.remove("SECRETS_STRICT");
+    assertThrows(SecretFileException.class, () -> listener.apply(system));
+  }
+
+  @Test
+  void aPlainStrictModeIsReadAsItIsWritten() throws IOException {
+    write("gatein.sso.pass=secret-file:" + dir.resolve("absent") + "\n");
+    Path docker = dir.resolve("docker.properties");
+    String strict = EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY;
+
+    Files.writeString(docker, strict + "=true\n");
+    assertThrows(SecretFileException.class, () -> listener.apply(system));
+
+    Files.writeString(docker, strict + "=false\n");
+    assertTrue(listener.apply(system).isEmpty());
+  }
+
+  @Test
+  void aReferenceOfTheStrictModeOfTheFileOfExoPropertiesUrlIsResolved() throws IOException {
+    Path url = dir.resolve("url.properties");
+    Files.writeString(url, EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY + "=${SECRETS_STRICT:true}\n");
+    Files.writeString(dir.resolve("docker.properties"), "gatein.sso.pass=secret-file:" + dir.resolve("absent") + "\n");
+    system.setProperty(EarlyPropertiesListener.PROPERTIES_URL_PROPERTY, "file:" + url);
+
+    assertThrows(SecretFileException.class, () -> listener.apply(system));
+  }
+
+  @Test
   void theStrictModeOfAFileDoesNotApplyToItsOwnSecrets() throws IOException {
     String content = EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY + "=true\n"
         + "gatein.sso.pass=secret-file:" + dir.resolve("absent") + "\n";
