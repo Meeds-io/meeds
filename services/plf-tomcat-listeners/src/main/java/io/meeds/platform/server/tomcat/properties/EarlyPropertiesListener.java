@@ -281,7 +281,7 @@ public final class EarlyPropertiesListener implements LifecycleListener {
       // Read first by the kernel (PropertyConfigurator), as it is: its secret files are not read
       Map<String, String> lines = read(url);
       files.add(new PropertiesFile(url, lines, false, false));
-      strict = lines.getOrDefault(SECRET_FILE_STRICT_PROPERTY, strict);
+      strict = strictMode(files, target, strict);
     }
     String dir = confDir(target);
     if (dir != null) {
@@ -289,10 +289,29 @@ public final class EarlyPropertiesListener implements LifecycleListener {
         URL file = fileUrl(FILE_URL_PREFIX + dir + "/" + name);
         Map<String, String> lines = read(file);
         files.add(new PropertiesFile(file, lines, true, Boolean.parseBoolean(strict)));
-        strict = lines.getOrDefault(SECRET_FILE_STRICT_PROPERTY, strict);
+        strict = strictMode(files, target, strict);
       }
     }
     return files;
+  }
+
+  /**
+   * Gets the strict mode once the last of the files is read, its references
+   * resolved like the other values.
+   *
+   * @param files the files read so far
+   * @param target the system properties
+   * @param previous the strict mode before the last file
+   * @return the strict mode the last file sets, null when it holds a reference
+   *         that cannot be resolved, or the previous one when the file does not
+   *         set it
+   */
+  private static String strictMode(List<PropertiesFile> files, Properties target, String previous) {
+    int last = files.size() - 1;
+    if (!files.get(last).lines().containsKey(SECRET_FILE_STRICT_PROPERTY)) {
+      return previous;
+    }
+    return new Resolver(files, target).text(SECRET_FILE_STRICT_PROPERTY, last, 0, false);
   }
 
   /**
