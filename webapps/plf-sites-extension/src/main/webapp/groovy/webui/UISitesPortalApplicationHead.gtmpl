@@ -1,11 +1,16 @@
 <%
   import org.exoplatform.commons.utils.PropertyManager;
 
+  // A value as a script string literal, quotes included; a missing one as an empty string
+  def toScriptString = { value ->
+    org.json.JSONObject.quote(value == null ? "" : value.toString()).replace("<", "\\u003c")
+  };
+
   def rcontext = _ctx.getRequestContext() ;
 %>
 <script type="text/javascript" id="sitesHeadScripts">
-  eXo.env.portal.portalName = "<%=rcontext.getPortalOwner()%>";
-  eXo.env.portal.defaultPortal = "<%=rcontext.getMetaPortal()%>";
-  eXo.env.portal.metaPortalName = "<%=rcontext.getMetaPortal()%>";
-  eXo.env.portal.engagementSiteName = "<%=rcontext.getMetaPortal()%>" ;
+  eXo.env.portal.portalName = <%=toScriptString(rcontext.getPortalOwner())%>;
+  eXo.env.portal.defaultPortal = <%=toScriptString(rcontext.getMetaPortal())%>;
+  eXo.env.portal.metaPortalName = <%=toScriptString(rcontext.getMetaPortal())%>;
+  eXo.env.portal.engagementSiteName = <%=toScriptString(rcontext.getMetaPortal())%> ;
 </script>
