@@ -683,7 +683,7 @@
               <string>social.IdentityCache</string>
             </field>
             <field name="maxSize">
-              <int>${meeds.cache.social.IdentityCache.MaxNodes:5000}</int>
+              <int>${meeds.cache.social.IdentityCache.MaxNodes:7500}</int>
             </field>
             <field name="liveTime">
               <long>${meeds.cache.social.IdentityCache.TimeToLive:86400}</long>
@@ -698,7 +698,7 @@
               <string>social.IdentityIndexCache</string>
             </field>
             <field name="maxSize">
-              <int>${meeds.cache.social.IdentityIndexCache.MaxNodes:5000}</int>
+              <int>${meeds.cache.social.IdentityIndexCache.MaxNodes:7500}</int>
             </field>
             <field name="liveTime">
               <long>${meeds.cache.social.IdentityIndexCache.TimeToLive:86400}</long>
