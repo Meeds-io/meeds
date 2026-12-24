@@ -158,6 +158,21 @@
           </object>
         </object-param>
         <object-param profiles="gamification">
+          <name>gamification.connectors</name>
+          <description>The accounts users linked on each connector, or that they linked none</description>
+          <object type="org.exoplatform.services.cache.ExoCacheConfig">
+            <field name="name">
+              <string>gamification.connectors</string>
+            </field>
+            <field name="maxSize">
+              <int>${meeds.cache.gamification.connectors.MaxNodes:5000}</int>
+            </field>
+            <field name="liveTime">
+              <long>${meeds.cache.gamification.connectors.TimeToLive:600}</long>
+            </field>
+          </object>
+        </object-param>
+        <object-param profiles="gamification">
           <name>gamification.rule</name>
           <object type="org.exoplatform.services.cache.ExoCacheConfig">
             <field name="name">
