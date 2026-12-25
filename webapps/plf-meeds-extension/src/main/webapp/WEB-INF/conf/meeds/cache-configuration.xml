@@ -200,6 +200,20 @@
             </field>
           </object>
         </object-param>
+        <object-param profiles="gamification">
+          <name>gamification.leaderboard</name>
+          <object type="org.exoplatform.services.cache.ExoCacheConfig">
+            <field name="name">
+              <string>gamification.leaderboard</string>
+            </field>
+            <field name="maxSize">
+              <int>${meeds.cache.gamification.leaderboard.MaxNodes:50}</int>
+            </field>
+            <field name="liveTime">
+              <long>${meeds.cache.gamification.leaderboard.TimeToLive:300}</long>
+            </field>
+          </object>
+        </object-param>
         <object-param profiles="notes">
           <name>wiki.PageRenderingCache</name>
           <description>The wiki markup cache configuration</description>
