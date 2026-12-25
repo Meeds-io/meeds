@@ -22,6 +22,14 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  -->
 <Server port="8005" shutdown="SHUTDOWN">
   <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+  <!-- Exposes the gatein.sso.* properties of the file of -Dexo.properties.url (when it is a file: URL), docker.properties
+       and exo.properties (in the exo.conf.dir directory) as system properties before the web applications are deployed: Tomcat resolves the
+       placeholders of the context.xml of the portal (SSO valve) from them. The kernel reads these files when the first
+       web application that starts it is deployed, and the web applications are deployed in parallel: a portal deployed
+       among the first ones would read the placeholders. When the valve is enabled, the listener also gives the SAML
+       configuration file and keystore the defaults of the SAML plugin, if they are set nowhere. Set a property in one
+       place only: the listener keeps a -D option, but the kernel replaces it by the value of the file. -->
+  <Listener className="io.meeds.platform.server.tomcat.properties.EarlyPropertiesListener" />
   <!-- Security listener. Documentation at /docs/config/listeners.html
   <Listener className="org.apache.catalina.security.SecurityListener" />
   -->
