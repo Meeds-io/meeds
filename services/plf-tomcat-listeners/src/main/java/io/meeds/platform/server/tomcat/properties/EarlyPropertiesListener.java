@@ -110,7 +110,10 @@ import org.apache.juli.logging.LogFactory;
  * <code>start</code> in Tomcat 11.0.27), which makes the server
  * await (Bootstrap.java:480), so that <code>Catalina.load()</code> throws the
  * failed initialization (Catalina.java:840-841) and <code>Bootstrap</code>
- * exits with status 1 (Bootstrap.java:501-509);</li>
+ * exits with status 1 (Bootstrap.java:501-509). A strict mode given by a
+ * reference is resolved like the other values, so a reference to a line below
+ * it counts too, where the root container of the kernel keeps the reference as
+ * written and is not strict;</li>
  * <li>when <code>gatein.sso.valve.enabled</code> is <code>true</code>, gives
  * <code>gatein.sso.saml.config.file</code> and
  * <code>gatein.sso.picketlink.keystore</code> their defaults,

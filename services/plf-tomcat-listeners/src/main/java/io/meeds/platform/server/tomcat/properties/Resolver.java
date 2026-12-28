@@ -93,6 +93,8 @@ record Resolver(List<PropertiesFile> files, Properties target) {
    * finds the lines above in the same file, then the system properties, which
    * hold the values the files read before it set in the second pass, else the
    * ones the files read after it, or the lines below, set in the first pass.
+   * It sets nothing for an unreadable secret: the next of these files that
+   * holds the property gives the value.
    *
    * @param key the name of the referenced property
    * @param name the name of the property holding the reference
@@ -110,17 +112,19 @@ record Resolver(List<PropertiesFile> files, Properties target) {
     if (isAbove(key, name, file)) {
       return text(key, file, depth + 1, read); // the kernel reads the secret files of a file after resolving it
     }
-    int origin = -1;
-    for (int other = file - 1; origin < 0 && other >= 0; other--) {
-      origin = files.get(other).lines().containsKey(key) ? other : -1;
+    // The files read before it, the last one first, then the ones read after it, the last one first, then its lines below
+    for (int rank = 1; rank <= files.size(); rank++) {
+      int other = Math.floorMod(file - rank, files.size());
+      if (files.get(other).lines().containsKey(key) && (other != file || !key.equals(name))) {
+        String text = text(key, other, depth + 1, read);
+        String secretOrText = files.get(other).secretOrText(key, text, read);
+        // Only a secret file read and found unreadable leaves the value to the next file
+        if (secretOrText != null || text == null || !read) {
+          return secretOrText;
+        }
+      }
     }
-    for (int other = files.size() - 1; origin < 0 && other > file; other--) {
-      origin = files.get(other).lines().containsKey(key) ? other : -1;
-    }
-    if (origin < 0 && !key.equals(name) && files.get(file).lines().containsKey(key)) {
-      origin = file;
-    }
-    return origin < 0 ? null : files.get(origin).secretOrText(key, text(key, origin, depth + 1, read), read);
+    return null;
   }
 
   private boolean isAbove(String key, String name, int file) {

@@ -371,6 +371,15 @@ class EarlyPropertiesListenerTest {
   }
 
   @Test
+  void aReferenceOfTheStrictModeToALineBelowCounts() throws IOException {
+    write("gatein.sso.pass=secret-file:" + dir.resolve("absent") + "\n");
+    Files.writeString(dir.resolve("docker.properties"),
+                      EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY + "=${strict.mode}\nstrict.mode=true\n");
+
+    assertThrows(SecretFileException.class, () -> listener.apply(system));
+  }
+
+  @Test
   void aReferenceOfTheStrictModeOfTheFileOfExoPropertiesUrlIsResolved() throws IOException {
     Path url = dir.resolve("url.properties");
     Files.writeString(url, EarlyPropertiesListener.SECRET_FILE_STRICT_PROPERTY + "=${SECRETS_STRICT:true}\n");
@@ -504,6 +513,29 @@ class EarlyPropertiesListenerTest {
     assertEquals(List.of("gatein.sso.a"), listener.apply(system));
 
     assertEquals("docker", system.getProperty("gatein.sso.a"));
+  }
+
+  @Test
+  void aReferenceToAnUnreadableSecretGetsTheValueOfTheNextFileLikeInTheKernel() throws IOException {
+    String absent = "secret-file:" + dir.resolve("absent");
+    Files.writeString(dir.resolve("docker.properties"), """
+        gatein.sso.x=${gatein.sso.a}/x
+        gatein.sso.a=docker
+        gatein.sso.b=%s
+        """.formatted(absent));
+    write("""
+        gatein.sso.a=%s
+        gatein.sso.y=${gatein.sso.b:unset}/y
+        gatein.sso.b=exo
+        """.formatted(absent));
+
+    listener.apply(system);
+
+    assertEquals("docker/x", system.getProperty("gatein.sso.x"));
+    assertEquals("exo/y", system.getProperty("gatein.sso.y"));
+    Properties kernel = kernelProperties(null);
+    assertEquals(4, kernel.size());
+    kernel.forEach((name, value) -> assertEquals(value, system.getProperty((String) name), (String) name));
   }
 
   @Test
@@ -709,6 +741,11 @@ class EarlyPropertiesListenerTest {
     // comparing the secret with the property already set would read it, and warn
     assertEquals(List.of(), logged);
     assertEquals("jvm", system.getProperty("gatein.sso.a"));
+
+    // Nor is the value of another line taken in place of the secret that is not read, which would be reported as differing
+    Files.writeString(dir.resolve("docker.properties"), "gatein.sso.a=${other.b}\nother.b=docker\n");
+    write("other.b=secret-file:" + secret + "\n");
+    assertEquals(List.of(), logsOf(() -> assertTrue(listener.apply(system).isEmpty())));
   }
 
   @Test
