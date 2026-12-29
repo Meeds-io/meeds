@@ -1049,10 +1049,10 @@
               <string>wallet.account</string>
             </field>
             <field name="maxSize">
-              <int>${meeds.cache.wallet.account.MaxNodes:2000}</int>
+              <int>${meeds.cache.wallet.account.MaxNodes:10000}</int>
             </field>
             <field name="liveTime">
-              <long>${meeds.cache.wallet.account.TimeToLive:-1}</long>
+              <long>${meeds.cache.wallet.account.TimeToLive:3600}</long>
             </field>
           </object>
         </object-param>
