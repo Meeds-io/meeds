@@ -1117,6 +1117,21 @@
             </field>
           </object>
         </object-param>
+        <object-param>
+          <name>social.profileLabels</name>
+          <description></description>
+          <object type="org.exoplatform.services.cache.ExoCacheConfig">
+            <field name="name">
+              <string>social.profileLabels</string>
+            </field>
+            <field name="maxSize">
+              <int>${meeds.cache.social.profileLabels.MaxNodes:2000}</int>
+            </field>
+            <field name="liveTime">
+              <long>${meeds.cache.social.profileLabels.TimeToLive:600}</long>
+            </field>
+          </object>
+        </object-param>
         <object-param profiles="ide">
           <name>ide.widget</name>
           <description></description>
