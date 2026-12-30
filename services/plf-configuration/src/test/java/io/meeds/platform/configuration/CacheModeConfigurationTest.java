@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
@@ -31,9 +32,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the cache modes the platform ships in
+ * Pins the cache settings the platform ships in
  * {@code conf/platform/configuration.properties}: the groovy templates stay
- * local, and no cache replicates but the one that holds state no store keeps.
+ * local, no cache replicates but the one that holds state no store keeps, and
+ * the sized caches keep their default, which a property still overrides.
  */
 class CacheModeConfigurationTest {
 
@@ -55,6 +57,18 @@ class CacheModeConfigurationTest {
       assertNotNull(in, CONFIGURATION + " is not on the classpath");
       properties.load(in);
     }
+  }
+
+  @Test
+  void sizedCachesKeepTheirOverridableDefaults() {
+    Map.of("exo.cache.commons.SettingService.MaxNodes", "10000",
+           "exo.cache.commons.WebNotificationCache.MaxNodes", "7500",
+           "exo.cache.social.IdentityCache.MaxNodes", "7500",
+           "exo.cache.social.IdentityIndexCache.MaxNodes", "7500",
+           "exo.cache.social.ActivityCache.MaxNodes", "15000",
+           "meeds.cache.social.userPermissions.max", "1000",
+           "meeds.cache.social.userPermissions.ttl", "600")
+       .forEach((key, value) -> assertEquals("${" + key + ":" + value + "}", properties.getProperty(key), key));
   }
 
   @Test
