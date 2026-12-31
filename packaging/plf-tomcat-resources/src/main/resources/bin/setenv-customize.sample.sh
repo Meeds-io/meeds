@@ -113,6 +113,11 @@
 #   curl -fsS http://localhost:8080/healthcheck
 # 200 when every web application and the portal container are started and what the platform depends on answers, 503 otherwise
 # (also while the loading page is served). Enabled by default (EXO_HEALTHCHECK=false to disable).
+# Once started, the portal warms up (it compiles its templates) and the first pages wait for it. With the ready parameter,
+# the health check also waits for that: 503 {"status":"WARMING_UP"} until the warm-up ends, or at the latest 5 minutes
+# after the start. Give this address to what sends users to the server (load balancer, Kubernetes readinessProbe), and
+# the one without the parameter to a probe that restarts the server on a failure (Kubernetes livenessProbe, startupProbe):
+#   curl -fsS "http://localhost:8080/healthcheck?ready"
 #EXO_HEALTHCHECK=false
 # Only these callers are answered, comma separated IPs or CIDR networks (Default: 127.0.0.1,::1)
 # Requests carrying a reverse proxy header (X-Forwarded-For, Forwarded, X-Real-IP, X-Forwarded-Proto, X-Forwarded-Host, X-Forwarded-By, Via) are refused.

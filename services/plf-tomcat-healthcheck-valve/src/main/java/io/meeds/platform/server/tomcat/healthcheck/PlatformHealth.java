@@ -33,9 +33,17 @@ import org.apache.catalina.LifecycleState;
 /**
  * Reads the state of the platform, without any session nor request to a web
  * application. The platform is healthy when every web application of the
- * host is started and the portal container is started.
+ * host is started and the portal container is started. Its start warm-up is
+ * read apart: a healthy platform may still be warming up.
  */
 final class PlatformHealth {
+
+  /**
+   * Servlet context attribute the portal sets on its web application while its
+   * start warm-up is pending: the instant, in milliseconds since the epoch, up
+   * to which it is. Same name as in the portal's <code>PortalWarmup</code>.
+   */
+  static final String          WARMUP_ATTRIBUTE = "org.exoplatform.portal.warmup.until";
 
   /** Value that disables the check of the portal container. */
   private static final String  NONE = "none";
@@ -72,6 +80,22 @@ final class PlatformHealth {
       checkPortalContainer(problems);
     }
     return problems;
+  }
+
+  /**
+   * @param host the host of the web applications, all started
+   * @return whether the start warm-up is pending: a web application says so
+   *         and the instant it gave is not passed
+   */
+  boolean isWarmingUp(Host host) {
+    for (Container child : host.findChildren()) {
+      if (child instanceof Context context
+          && context.getServletContext().getAttribute(WARMUP_ATTRIBUTE) instanceof Long until
+          && System.currentTimeMillis() < until) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**

@@ -31,6 +31,8 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Files;
 import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.Hashtable;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -381,6 +383,66 @@ class HealthCheckValveTest {
     assertTrue(get("/healthcheck").body().contains("database 'exo-test_portal' is unreachable"));
   }
 
+  @ParameterizedTest(name = "/healthcheck{0} waits for the warm-up")
+  @ValueSource(strings = { "?ready", "?ready=true", "?from=balancer&ready" })
+  void theReadyParameterWaitsForTheEndOfTheWarmup(String query) throws Exception {
+    startTomcat(false);
+    warmupPendingUntil(System.currentTimeMillis() + 60_000);
+    HttpResponse<String> response = get("/healthcheck" + query);
+    assertEquals(503, response.statusCode());
+    assertEquals("{\"status\":\"WARMING_UP\"}", response.body());
+    assertEquals("no-store", response.headers().firstValue("Cache-Control").orElse(""));
+    assertEquals(503, send("HEAD", "/healthcheck" + query).statusCode());
+    assertEquals("", send("HEAD", "/healthcheck" + query).body());
+
+    // The warm-up ended, or failed: the portal removes what it said
+    warmupPendingUntil(null);
+    response = get("/healthcheck" + query);
+    assertEquals(200, response.statusCode());
+    assertEquals("{\"status\":\"UP\"}", response.body());
+  }
+
+  @ParameterizedTest(name = "/healthcheck{0} does not wait for the warm-up")
+  @ValueSource(strings = { "", "?", "?readyz", "?other=ready" })
+  void theAnswerWithoutTheReadyParameterDoesNotWaitForTheWarmup(String query) throws Exception {
+    startTomcat(false);
+    warmupPendingUntil(System.currentTimeMillis() + 60_000);
+    HttpResponse<String> response = get("/healthcheck" + query);
+    assertEquals(200, response.statusCode());
+    assertEquals("{\"status\":\"UP\"}", response.body());
+  }
+
+  @Test
+  void aMalformedQueryStringIsAnsweredAsWithoutOne() throws Exception {
+    startTomcat(false);
+    warmupPendingUntil(System.currentTimeMillis() + 60_000);
+    // Sent by hand: no URI holds such a query
+    try (Socket socket = new Socket("127.0.0.1", tomcat.getConnector().getLocalPort())) {
+      socket.getOutputStream()
+            .write("GET /healthcheck?other=%zz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+      String answer = new String(socket.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
+      assertTrue(answer.startsWith("HTTP/1.1 200"), answer);
+      assertTrue(answer.endsWith("{\"status\":\"UP\"}"), answer);
+    }
+  }
+
+  @Test
+  void aWarmupPastItsBoundNeverKeepsTheServerOut() throws Exception {
+    startTomcat(false);
+    warmupPendingUntil(System.currentTimeMillis() - 1);
+    assertEquals(200, get("/healthcheck?ready").statusCode());
+  }
+
+  @Test
+  void theReadyParameterSaysDownAsTheAddressWithoutItWhileThePlatformIsNotStarted() throws Exception {
+    startTomcat(true);
+    warmupPendingUntil(System.currentTimeMillis() + 60_000);
+    HttpResponse<String> response = get("/healthcheck?ready");
+    assertEquals(503, response.statusCode());
+    assertTrue(response.body().contains("webapp '/broken' is STOPPED"), response.body());
+    assertEquals(get("/healthcheck").body(), response.body());
+  }
+
   @Test
   void isDownWhenNotInAHost() throws Exception {
     inEngine = true;
@@ -481,6 +543,12 @@ class HealthCheckValveTest {
       tomcat.getServer().getGlobalNamingResources().addResource(resource);
     }
     tomcat.start();
+  }
+
+  /** What the portal writes on its web application, by the name both sides use. */
+  private void warmupPendingUntil(Long until) {
+    ((Context) tomcat.getHost().findChild("/app")).getServletContext()
+                                                  .setAttribute("org.exoplatform.portal.warmup.until", until);
   }
 
   private com.sun.net.httpserver.HttpServer fakeSearch(String body) throws IOException {
