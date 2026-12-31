@@ -108,6 +108,10 @@ REM SET EXO_LOADING_PAGE=false
 REM # Health check endpoint GET /healthcheck (no authentication, no session): 200 when every web application and the portal
 REM # container are started and what the platform depends on answers, 503 otherwise. Enabled by default (EXO_HEALTHCHECK=false
 REM # to disable).
+REM # Once started, the portal warms up (it compiles its templates) and the first pages wait for it. With the ready parameter,
+REM # GET /healthcheck?ready also waits for that: 503 {"status":"WARMING_UP"} until the warm-up ends, or at the latest
+REM # 5 minutes after the start. Give this address to what sends users to the server (load balancer, Kubernetes
+REM # readinessProbe), and the one without the parameter to a probe that restarts the server on a failure.
 REM SET EXO_HEALTHCHECK=false
 REM # Only these callers are answered, comma separated IPs or CIDR networks (Default: 127.0.0.1,::1)
 REM # Requests carrying a reverse proxy header (X-Forwarded-For, Forwarded, X-Real-IP, X-Forwarded-Proto, X-Forwarded-Host,

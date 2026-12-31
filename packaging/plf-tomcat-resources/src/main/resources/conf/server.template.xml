@@ -180,6 +180,8 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         <!-- Health check endpoint (GET /healthcheck) for Docker or orchestrators: no authentication, no session.
              200 when every web application and the portal container are started and the databases and the search
              server answer (EXO_HEALTHCHECK_DEEP=false to only report the startup), 503 otherwise.
+             GET /healthcheck?ready also answers 503 while the portal warms up after its start: for what sends users
+             to the server. A probe that restarts the server on a failure calls it without the parameter.
              Only answers local callers (EXO_HEALTHCHECK_ALLOW, default 127.0.0.1,::1; IPs or CIDR networks;
              EXO_HEALTHCHECK_CONTAINER=none to skip the portal container check)
              and refuses requests carrying a reverse proxy header (a proxy that forwards /healthcheck without one

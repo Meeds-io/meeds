@@ -18,6 +18,7 @@ package io.meeds.platform.server.tomcat.healthcheck;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.catalina.Container;
@@ -45,6 +46,12 @@ import jakarta.servlet.ServletException;
  * Elasticsearch server of the platform answers and is not red. Each is given a
  * few seconds and the result is kept for {@link #setCacheSeconds(int)}</li>
  * <li><code>503</code> with the reasons otherwise</li>
+ * <li><code>503</code> with <code>{"status":"WARMING_UP"}</code> when the
+ * request has the <code>ready</code> parameter
+ * (<code>/healthcheck?ready</code>), the platform is healthy and its start
+ * warm-up is pending. Without the parameter the warm-up is not read: a probe
+ * that restarts the server on a failure calls the address without it, what
+ * sends users to the server calls it with it</li>
  * <li><code>403</code> when the caller is not allowed, see
  * {@link #setAllow(String)}, or when the request carries a header set by a
  * reverse proxy (<code>X-Forwarded-For</code>, <code>Forwarded</code>,
@@ -67,6 +74,9 @@ public final class HealthCheckValve extends ValveBase {
 
   /** Logger of the valve. */
   private static final Log   LOG            = LogFactory.getLog(HealthCheckValve.class);
+
+  /** Parameter asking to also wait for the start warm-up. */
+  private static final String READY_PARAMETER = "ready";
 
   /** Allowed callers when nothing is configured. */
   private static final String DEFAULT_ALLOW = "127.0.0.1,::1";
@@ -222,11 +232,13 @@ public final class HealthCheckValve extends ValveBase {
     }
     Container host = getContainer();
     List<String> problems = host instanceof Host h ? problems(h) : List.of("not attached to a host");
-    if (problems.isEmpty()) {
-      write(response, STATUS_OK, "{\"status\":\"UP\"}", head);
-    } else {
+    if (!problems.isEmpty()) {
       LOG.debug("Health check is down: " + problems);
       write(response, STATUS_UNAVAILABLE, "{\"status\":\"DOWN\",\"problems\":[" + quoted(problems) + "]}", head);
+    } else if (asksReady(request) && health.isWarmingUp((Host) host)) {
+      write(response, STATUS_UNAVAILABLE, "{\"status\":\"WARMING_UP\"}", head);
+    } else {
+      write(response, STATUS_OK, "{\"status\":\"UP\"}", head);
     }
   }
 
@@ -243,6 +255,16 @@ public final class HealthCheckValve extends ValveBase {
       return dependencies.problems(server);
     }
     return problems;
+  }
+
+  /**
+   * The query string is read as it is: parsing the request's parameters would
+   * let a malformed one fail a request that asks nothing.
+   */
+  private static boolean asksReady(Request request) {
+    String query = request.getQueryString();
+    return query != null && Arrays.stream(query.split("&"))
+                                  .anyMatch(part -> part.equals(READY_PARAMETER) || part.startsWith(READY_PARAMETER + "="));
   }
 
   private boolean isAllowed(Request request) {
